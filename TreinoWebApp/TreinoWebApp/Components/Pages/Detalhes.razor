@@ -1,0 +1,133 @@
+﻿@page "/detalhes/{Id:int}"
+@rendermode InteractiveServer
+
+<PageTitle>Detalhes da Lista</PageTitle>
+
+<div class="container mt-4">
+    @if (_erro)
+    {
+        <div class="alert alert-danger" role="alert">
+            <strong>Ocorreu um erro não esperado</strong>
+        </div>
+    }
+    else if (_carregando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-success" role="status">
+                <span class="visually-hidden">Carregando...</span>
+            </div>
+            <p class="mt-2">Carregando detalhes da lista...</p>
+        </div>
+    }
+    else if (Lista is null)
+    {
+        <div class="alert alert-warning" role="alert">
+            <h4 class="alert-heading">Lista não encontrada</h4>
+            <p>A lista que você está procurando não existe ou foi removida.</p>
+            <a href="/" class="btn btn-primary">Voltar para Home</a>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-2 gap-md-3 flex-wrap">
+                <h1 class="mb-0">@Lista.Nome</h1>
+                <button class="btn btn-edit" @onclick="EditarLista">Editar lista</button>
+            </div>
+            <a href="/" class="btn btn-outline-secondary">Voltar</a>
+        </div>
+
+        @if (Lista.Finalizada)
+        {
+            <div class="mb-3">
+                <span class="badge-completed">✓ Compra já realizada</span>
+            </div>
+        }
+
+        <div class="row mb-4">
+            <div class="col-12 col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="text-muted">Informações da Lista</h6>
+                        <p class="mb-1"><strong>Data prevista:</strong> @Lista.DataPrevistaCompra.ToString("dd/MM/yyyy")
+                        </p>
+                        @if (Lista.Finalizada)
+                        {
+                            <p class="mb-1"><strong>Data
+                                    realizada:</strong> @Lista.DataCompraRealizada.ToString("dd/MM/yyyy")</p>
+                        }
+                        @if (Lista.ValorMaximo.HasValue)
+                        {
+                            <p class="mb-1"><strong>Orçamento:</strong> R$ @Lista.ValorMaximo.Value.ToString("N2")</p>
+                        }
+                        @if (Lista.ValorTotalGasto.HasValue)
+                        {
+                            <p class="mb-1"><strong>Total gasto:</strong> R$ @Lista.ValorTotalGasto.Value.ToString("N2")
+                            </p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Lista.Observacoes))
+                        {
+                            <p class="mb-0"><strong>Observações:</strong> @Lista.Observacoes</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h4 class="mb-0">Produtos da Lista</h4>
+            <button class="btn btn-add-item" @onclick="AdicionarProduto">+ Adicionar produto</button>
+        </div>
+
+        @if (!Lista.Itens.Any())
+        {
+            <div class="alert alert-info">
+                <p class="mb-0">Nenhum produto adicionado ainda. Clique em "Adicionar produto" para começar!</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Produto</th>
+                        <th>Quantidade</th>
+                        <th>Valor Máximo</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in Lista.Itens)
+                    {
+                        <tr class="@(item.Comprado ? "table-success" : "")">
+                            <td>@item.Nome</td>
+                            <td>@item.Quantidade</td>
+                            <td>
+                                @if (item.ValorMaximo.HasValue)
+                                {
+                                    <span>R$ @item.ValorMaximo.Value.ToString("N2")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.Comprado)
+                                {
+                                    <span class="badge-completed">✓ Comprado</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Pendente</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</div>

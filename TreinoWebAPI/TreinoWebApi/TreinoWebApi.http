@@ -1,0 +1,6 @@
+@TreinoWebApi_HostAddress = http://localhost:5223
+
+GET {{TreinoWebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

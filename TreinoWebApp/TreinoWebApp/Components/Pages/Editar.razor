@@ -1,0 +1,156 @@
+﻿@page "/editar/{Id:int}"
+@rendermode InteractiveServer
+
+<PageTitle>Editar Lista</PageTitle>
+
+<div class="container mt-4">
+    @if (_erro)
+    {
+        <div class="alert alert-danger" role="alert">
+            <strong>Ocorreu um erro não esperado</strong>
+        </div>
+    }
+    else if (_carregando)
+    {
+        <div class="text-center">
+            <div class="spinner-border text-success" role="status">
+                <span class="visually-hidden">Carregando...</span>
+            </div>
+            <p class="mt-2">Carregando dados da lista...</p>
+        </div>
+    }
+    else if (Lista is null)
+    {
+        <div class="alert alert-warning" role="alert">
+            <h4 class="alert-heading">Lista não encontrada</h4>
+            <p>A lista que você está procurando não existe ou foi removida.</p>
+            <a href="/" class="btn btn-primary">Voltar para Home</a>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Editar Lista</h1>
+            <a href="/detalhes/@Id" class="btn btn-outline-secondary">Voltar</a>
+        </div>
+
+        <EditForm Model="Lista" OnValidSubmit="SalvarAlteracoes" FormName="editarLista">
+            <DataAnnotationsValidator/>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title mb-4">Informações da Lista</h5>
+
+                            <div class="mb-3">
+                                <label for="nome" class="form-label">Nome da Lista</label>
+                                <InputText id="nome" class="form-control" @bind-Value="Lista.Nome"/>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="dataPrevista" class="form-label">Data Prevista para Compra</label>
+                                <InputDate id="dataPrevista" class="form-control"
+                                           @bind-Value="Lista.DataPrevistaCompra"/>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="valorMaximo" class="form-label">Orçamento Máximo (R$)</label>
+                                <InputNumber id="valorMaximo" class="form-control" @bind-Value="Lista.ValorMaximo"/>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="observacoes" class="form-label">Observações</label>
+                                <InputTextArea id="observacoes" class="form-control" rows="3"
+                                               @bind-Value="Lista.Observacoes"/>
+                            </div>
+
+                            <div class="mb-3 form-check">
+                                <InputCheckbox id="finalizada" class="form-check-input" @bind-Value="Lista.Finalizada"/>
+                                <label for="finalizada" class="form-check-label">Marcar como finalizada</label>
+                            </div>
+
+                            @if (Lista.Finalizada)
+                            {
+                                <div class="mb-3">
+                                    <label for="dataRealizada" class="form-label">Data da Compra Realizada</label>
+                                    <InputDate id="dataRealizada" class="form-control"
+                                               @bind-Value="Lista.DataCompraRealizada"/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="valorGasto" class="form-label">Valor Total Gasto (R$)</label>
+                                    <InputNumber id="valorGasto" class="form-control"
+                                                 @bind-Value="Lista.ValorTotalGasto"/>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 class="card-title mb-0">Produtos</h5>
+                                <button type="button" class="btn btn-add-item btn-sm" @onclick="AdicionarProdutoRapido">
+                                    + Adicionar
+                                </button>
+                            </div>
+
+                            @if (!Lista.Itens.Any())
+                            {
+                                <p class="text-muted">Nenhum produto na lista.</p>
+                            }
+                            else
+                            {
+                                @foreach (var item in Lista.Itens)
+                                {
+                                    <div class="card mb-2">
+                                        <div class="card-body py-2">
+                                            <div class="row align-items-center">
+                                                <div class="col">
+                                                    <div class="form-check">
+                                                        <input type="checkbox" class="form-check-input"
+                                                               @bind="item.Comprado"/>
+                                                        <label
+                                                            class="form-check-label @(item.Comprado ? "text-decoration-line-through text-muted" : "")">
+                                                            @item.Nome (@item.Quantidade un.)
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <button type="button" class="btn btn-outline-danger btn-sm"
+                                                            @onclick="() => RemoverItem(item)">
+                                                        ✕
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary" disabled="@_salvando">
+                    @if (_salvando)
+                    {
+                        <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                    }
+                    Salvar Alterações
+                </button>
+            </div>
+        </EditForm>
+
+        @if (_sucessoSalvar)
+        {
+            <div class="alert alert-success mt-3" role="alert">
+                Lista salva com sucesso!
+            </div>
+        }
+    }
+</div>

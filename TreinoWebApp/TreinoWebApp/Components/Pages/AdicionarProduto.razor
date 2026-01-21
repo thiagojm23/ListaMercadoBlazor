@@ -1,0 +1,73 @@
+@page "/adicionar-item/{ListaId:int}"
+@rendermode InteractiveServer
+
+<PageTitle>Adicionar Produto</PageTitle>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Adicionar Produto</h1>
+                <a href="/detalhes/@ListaId" class="btn btn-outline-secondary">Voltar</a>
+            </div>
+
+            @if (_erro)
+            {
+                <div class="alert alert-danger" role="alert">
+                    <strong>Ocorreu um erro n�o esperado</strong>
+                </div>
+            }
+
+            @if (_sucessoSalvar)
+            {
+                <div class="alert alert-success" role="alert">
+                    Produto adicionado com sucesso!
+                </div>
+            }
+
+            <div class="card">
+                <div class="card-body">
+                    <p class="text-muted mb-4">Adicione um produto rapidamente � sua lista de compras.</p>
+
+                    <EditForm Model="NovoItem" OnValidSubmit="SalvarNovoItem" FormName="adicionarItemForm">
+                        <DataAnnotationsValidator/>
+
+                        <div class="mb-3">
+                            <label for="nome" class="form-label">Nome do Produto *</label>
+                            <InputText id="nome" class="form-control" @bind-Value="NovoItem.Nome"
+                                       placeholder="Ex: Arroz, Feij�o, Leite..."/>
+                            <ValidationMessage For="() => NovoItem.Nome"/>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="quantidade" class="form-label">Quantidade *</label>
+                            <InputNumber id="quantidade" class="form-control" @bind-Value="NovoItem.Quantidade"/>
+                            <ValidationMessage For="() => NovoItem.Quantidade"/>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="valorMaximo" class="form-label">Valor M�ximo (R$)</label>
+                            <InputNumber id="valorMaximo" class="form-control" @bind-Value="NovoItem.ValorMaximo"
+                                         placeholder="Opcional"/>
+                            <small class="text-muted">Deixe em branco se n�o tiver limite de valor.</small>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary" disabled="@_salvando">
+                                @if (_salvando)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                }
+                                Adicionar Produto
+                            </button>
+                            <button type="button" class="btn btn-add-item" @onclick="AdicionarEContinuar"
+                                    disabled="@_salvando">
+                                Adicionar e continuar adicionando
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
